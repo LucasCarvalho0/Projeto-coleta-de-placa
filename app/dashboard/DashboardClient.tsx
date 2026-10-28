@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ScanBarcode, QrCode, Clock, Car, Hash, User2, TrendingUp, Database } from 'lucide-react';
+import { ScanBarcode, QrCode, Clock, Car, Hash, User2, TrendingUp, Database, KeyRound } from 'lucide-react';
 
 interface DashboardClientProps {
   totalHoje: number;
@@ -109,7 +109,7 @@ export default function DashboardClient({
 
       {/* Ação rápida */}
       <h2 className="text-lg font-semibold text-slate-300 mb-4">Iniciar Coleta</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link
           href="/collector"
           id="btn-coletor"
@@ -135,6 +135,20 @@ export default function DashboardClient({
           <div>
             <p className="font-semibold text-white text-lg">QR Code CRLV-e</p>
             <p className="text-slate-400 text-sm">Câmera do dispositivo</p>
+          </div>
+        </Link>
+
+        <Link
+          href="/keys"
+          id="btn-chaves"
+          className="group flex items-center gap-4 bg-slate-900 hover:bg-slate-800 border border-slate-700/50 hover:border-amber-600/50 rounded-2xl p-6 transition-all"
+        >
+          <div className="w-14 h-14 bg-amber-600/15 group-hover:bg-amber-600/25 rounded-xl flex items-center justify-center transition-colors">
+            <KeyRound size={28} className="text-amber-400" />
+          </div>
+          <div>
+            <p className="font-semibold text-white text-lg">Coleta de Chaves</p>
+            <p className="text-slate-400 text-sm">Bipagem de chaves separada das placas</p>
           </div>
         </Link>
       </div>

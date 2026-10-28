@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   X,
+  KeyRound,
 } from 'lucide-react';
 
 interface NavBarProps {
@@ -22,6 +23,7 @@ const navLinks = [
   { href: '/dashboard', label: 'Início', icon: LayoutDashboard },
   { href: '/collector', label: 'Cód. Barras', icon: ScanBarcode },
   { href: '/dashboard/crlv', label: 'QR Code', icon: QrCode },
+  { href: '/keys', label: 'Chaves', icon: KeyRound },
   { href: '/history', label: 'Histórico', icon: History },
   { href: '/history?export=1', label: 'Exportar', icon: FileSpreadsheet },
 ];

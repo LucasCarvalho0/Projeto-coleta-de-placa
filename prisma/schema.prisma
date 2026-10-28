@@ -14,6 +14,7 @@ model Operator {
   ativo     Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at")
   scans     Scan[]
+  keyScans  KeyScan[]
 
   @@map("operators")
 }
@@ -32,4 +33,19 @@ model Scan {
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@map("scans")
+}
+
+model KeyScan {
+  id         Int      @id @default(autoincrement())
+  placa      String
+  chassi     String
+  modelo     String?
+  cor        String?
+  empresa    String?
+  origem     String   @default("BIP") // "BIP" | "MANUAL"
+  operador   Operator @relation(fields: [operadorId], references: [id])
+  operadorId Int      @map("operador_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("key_scans")
 }
