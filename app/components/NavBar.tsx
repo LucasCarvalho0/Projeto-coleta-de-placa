@@ -6,13 +6,13 @@ import { useState } from 'react';
 import {
   LayoutDashboard,
   ScanBarcode,
-  QrCode,
   History,
   FileSpreadsheet,
   LogOut,
   Menu,
   X,
   KeyRound,
+  UserPlus,
 } from 'lucide-react';
 
 interface NavBarProps {
@@ -22,8 +22,8 @@ interface NavBarProps {
 const navLinks = [
   { href: '/dashboard', label: 'Início', icon: LayoutDashboard },
   { href: '/collector', label: 'Cód. Barras', icon: ScanBarcode },
-  { href: '/dashboard/crlv', label: 'QR Code', icon: QrCode },
   { href: '/keys', label: 'Chaves', icon: KeyRound },
+  { href: '/users', label: 'Usuários', icon: UserPlus },
   { href: '/history', label: 'Histórico', icon: History },
   { href: '/history?export=1', label: 'Exportar', icon: FileSpreadsheet },
 ];

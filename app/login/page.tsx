@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, LogIn, AlertCircle } from 'lucide-react';
+import { useAuthStore } from '@/store/useAuthStore';
 
 export default function LoginPage() {
-  const router = useRouter();
   const [matricula, setMatricula] = useState('');
   const [senha, setSenha] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -24,18 +23,21 @@ export default function LoginPage() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ matricula, senha }),
+        body: JSON.stringify({ matricula: matricula.trim(), senha }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Erro ao fazer login.');
+        setLoading(false);
       } else {
-        router.push('/dashboard');
-        router.refresh();
+        if (data.user) {
+          useAuthStore.getState().setUser(data.user);
+        }
+        // Redirecionamento direto e limpo pelo navegador
+        window.location.href = '/dashboard';
       }
     } catch {
       setError('Erro de conexão. Tente novamente.');
-    } finally {
       setLoading(false);
     }
   };

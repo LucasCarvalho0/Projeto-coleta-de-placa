@@ -1,14 +1,35 @@
 'use client';
 
 import Link from 'next/link';
-import { ScanBarcode, QrCode, Clock, Car, Hash, User2, TrendingUp, Database, KeyRound } from 'lucide-react';
+import {
+  ScanBarcode,
+  Clock,
+  Car,
+  Hash,
+  User2,
+  TrendingUp,
+  Database,
+  KeyRound,
+  UserPlus,
+  History,
+  ShieldCheck,
+  CheckCircle2,
+  Layers,
+} from 'lucide-react';
 
 interface DashboardClientProps {
-  totalHoje: number;
-  totalGeral: number;
-  ultimaPlaca: string | null;
-  ultimoChassi: string | null;
   operadorNome: string;
+  operadorMatricula: string;
+  minhasPlacasHoje: number;
+  minhasPlacasTotal: number;
+  minhasChavesHoje: number;
+  minhasChavesTotal: number;
+  totalGeralPlacas: number;
+  totalGeralChaves: number;
+  ultimaPlaca: string | null;
+  ultimoChassiPlaca: string | null;
+  ultimaChavePlaca: string | null;
+  ultimaChaveChassi: string | null;
   ultimaLeitura: string | null;
 }
 
@@ -19,138 +40,322 @@ function formatTime(iso: string | null) {
 
 function formatDate() {
   return new Date().toLocaleDateString('pt-BR', {
-    weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
   });
 }
 
 export default function DashboardClient({
-  totalHoje,
-  totalGeral,
-  ultimaPlaca,
-  ultimoChassi,
   operadorNome,
+  operadorMatricula,
+  minhasPlacasHoje,
+  minhasPlacasTotal,
+  minhasChavesHoje,
+  minhasChavesTotal,
+  totalGeralPlacas,
+  totalGeralChaves,
+  ultimaPlaca,
+  ultimoChassiPlaca,
+  ultimaChavePlaca,
+  ultimaChaveChassi,
   ultimaLeitura,
 }: DashboardClientProps) {
+  const totalGeralGlobal = totalGeralPlacas + totalGeralChaves;
+  const meuTotalGlobal = minhasPlacasTotal + minhasChavesTotal;
+
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <p className="text-slate-500 text-sm capitalize">{formatDate()}</p>
-        <h1 className="text-3xl font-bold text-white mt-1">Dashboard</h1>
-        <p className="text-slate-400 mt-1">Bem-vindo, <span className="text-white font-medium">{operadorNome}</span></p>
-      </div>
-
-      {/* Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-10">
-        <div className="bg-slate-900 border border-slate-700/50 rounded-2xl p-5">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-green-500/15 rounded-xl flex items-center justify-center">
-              <TrendingUp size={18} className="text-green-400" />
-            </div>
-            <span className="text-slate-400 text-sm">Coletas Hoje</span>
-          </div>
-          <p className="text-4xl font-bold text-white">{totalHoje}</p>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-700/50 rounded-2xl p-5">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-purple-500/15 rounded-xl flex items-center justify-center">
-              <Database size={18} className="text-purple-400" />
-            </div>
-            <span className="text-slate-400 text-sm">Total no Sistema</span>
-          </div>
-          <p className="text-4xl font-bold text-white">{totalGeral}</p>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-700/50 rounded-2xl p-5">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-blue-500/15 rounded-xl flex items-center justify-center">
-              <Car size={18} className="text-blue-400" />
-            </div>
-            <span className="text-slate-400 text-sm">Última Placa</span>
-          </div>
-          <p className="text-xl font-bold text-white font-mono tracking-widest">
-            {ultimaPlaca ?? '—'}
+    <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+      {/* Header com Operador */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/70 border border-slate-800 p-6 rounded-3xl backdrop-blur-sm">
+        <div>
+          <p className="text-slate-400 text-xs font-mono capitalize">{formatDate()}</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white mt-1 flex items-center gap-2">
+            Dashboard Operacional
+          </h1>
+          <p className="text-slate-400 text-sm mt-1 flex items-center gap-2">
+            Operador logado: <span className="text-white font-semibold">{operadorNome}</span>
+            <span className="bg-slate-800 text-slate-300 font-mono text-xs px-2 py-0.5 rounded-lg border border-slate-700">
+              Matrícula: {operadorMatricula}
+            </span>
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-700/50 rounded-2xl p-5 col-span-2 md:col-span-1">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-purple-500/15 rounded-xl flex items-center justify-center">
-              <Hash size={18} className="text-purple-400" />
-            </div>
-            <span className="text-slate-400 text-sm">Último Chassi</span>
-          </div>
-          <p className="text-sm font-bold text-white font-mono break-all">
-            {ultimoChassi ?? '—'}
-          </p>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-700/50 rounded-2xl p-5">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-yellow-500/15 rounded-xl flex items-center justify-center">
-              <User2 size={18} className="text-yellow-400" />
-            </div>
-            <span className="text-slate-400 text-sm">Operador</span>
-          </div>
-          <p className="text-lg font-bold text-white">{operadorNome}</p>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-700/50 rounded-2xl p-5 col-span-2 md:col-span-2">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-red-500/15 rounded-xl flex items-center justify-center">
-              <Clock size={18} className="text-red-400" />
-            </div>
-            <span className="text-slate-400 text-sm">Hora da Última Leitura</span>
-          </div>
-          <p className="text-3xl font-bold text-white">{formatTime(ultimaLeitura)}</p>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            Sessão Ativa
+          </span>
+          <Link
+            href="/users"
+            className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors border border-slate-700/80"
+          >
+            <UserPlus size={14} className="text-red-400" />
+            Cadastrar Usuário
+          </Link>
         </div>
       </div>
 
-      {/* Ação rápida */}
-      <h2 className="text-lg font-semibold text-slate-300 mb-4">Iniciar Coleta</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Link
-          href="/collector"
-          id="btn-coletor"
-          className="group flex items-center gap-4 bg-slate-900 hover:bg-slate-800 border border-slate-700/50 hover:border-red-600/50 rounded-2xl p-6 transition-all"
-        >
-          <div className="w-14 h-14 bg-red-600/15 group-hover:bg-red-600/25 rounded-xl flex items-center justify-center transition-colors">
-            <ScanBarcode size={28} className="text-red-400" />
+      {/* SEÇÃO 1: MINHAS COLETAS (Controle Individual do Operador) */}
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <User2 size={20} className="text-red-500" />
+            <h2 className="text-lg font-bold text-white tracking-wide">
+              Minhas Coletas · Controle Individual
+            </h2>
           </div>
-          <div>
-            <p className="font-semibold text-white text-lg">Contagem em Lote</p>
-            <p className="text-slate-400 text-sm">Bipagem contínua sem pausas (USB / BT)</p>
-          </div>
-        </Link>
+          <span className="text-xs text-slate-400 font-mono">
+            Total seu: <span className="text-emerald-400 font-bold">{meuTotalGlobal}</span> itens
+          </span>
+        </div>
 
-        <Link
-          href="/dashboard/crlv"
-          id="btn-qrcode"
-          className="group flex items-center gap-4 bg-slate-900 hover:bg-slate-800 border border-slate-700/50 hover:border-blue-600/50 rounded-2xl p-6 transition-all"
-        >
-          <div className="w-14 h-14 bg-blue-600/15 group-hover:bg-blue-600/25 rounded-xl flex items-center justify-center transition-colors">
-            <QrCode size={28} className="text-blue-400" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {/* Placas Hoje */}
+          <div className="bg-gradient-to-br from-slate-900 to-slate-900/60 border border-slate-800 rounded-3xl p-5 shadow-lg relative overflow-hidden">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                <Car size={15} className="text-blue-400" />
+                Placas Hoje
+              </span>
+              <span className="w-2 h-2 rounded-full bg-blue-400" />
+            </div>
+            <p className="text-3xl sm:text-4xl font-extrabold font-mono text-blue-400 tracking-tight">
+              {minhasPlacasHoje}
+            </p>
+            <p className="text-[11px] text-slate-500 mt-2 font-mono">Coletadas no turno de hoje</p>
           </div>
-          <div>
-            <p className="font-semibold text-white text-lg">QR Code CRLV-e</p>
-            <p className="text-slate-400 text-sm">Câmera do dispositivo</p>
-          </div>
-        </Link>
 
-        <Link
-          href="/keys"
-          id="btn-chaves"
-          className="group flex items-center gap-4 bg-slate-900 hover:bg-slate-800 border border-slate-700/50 hover:border-amber-600/50 rounded-2xl p-6 transition-all"
-        >
-          <div className="w-14 h-14 bg-amber-600/15 group-hover:bg-amber-600/25 rounded-xl flex items-center justify-center transition-colors">
-            <KeyRound size={28} className="text-amber-400" />
+          {/* Total Placas Meu */}
+          <div className="bg-gradient-to-br from-slate-900 to-slate-900/60 border border-slate-800 rounded-3xl p-5 shadow-lg relative overflow-hidden">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                <TrendingUp size={15} className="text-indigo-400" />
+                Meu Total Placas
+              </span>
+              <span className="w-2 h-2 rounded-full bg-indigo-400" />
+            </div>
+            <p className="text-3xl sm:text-4xl font-extrabold font-mono text-indigo-400 tracking-tight">
+              {minhasPlacasTotal}
+            </p>
+            <p className="text-[11px] text-slate-500 mt-2 font-mono">Histórico total do operador</p>
           </div>
-          <div>
-            <p className="font-semibold text-white text-lg">Coleta de Chaves</p>
-            <p className="text-slate-400 text-sm">Bipagem de chaves separada das placas</p>
+
+          {/* Chaves Hoje */}
+          <div className="bg-gradient-to-br from-slate-900 to-slate-900/60 border border-slate-800 rounded-3xl p-5 shadow-lg relative overflow-hidden">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                <KeyRound size={15} className="text-amber-400" />
+                Chaves Hoje
+              </span>
+              <span className="w-2 h-2 rounded-full bg-amber-400" />
+            </div>
+            <p className="text-3xl sm:text-4xl font-extrabold font-mono text-amber-400 tracking-tight">
+              {minhasChavesHoje}
+            </p>
+            <p className="text-[11px] text-slate-500 mt-2 font-mono">Chaves bipadas hoje</p>
           </div>
-        </Link>
+
+          {/* Total Chaves Meu */}
+          <div className="bg-gradient-to-br from-slate-900 to-slate-900/60 border border-slate-800 rounded-3xl p-5 shadow-lg relative overflow-hidden">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                <TrendingUp size={15} className="text-amber-500" />
+                Meu Total Chaves
+              </span>
+              <span className="w-2 h-2 rounded-full bg-amber-500" />
+            </div>
+            <p className="text-3xl sm:text-4xl font-extrabold font-mono text-amber-400 tracking-tight">
+              {minhasChavesTotal}
+            </p>
+            <p className="text-[11px] text-slate-500 mt-2 font-mono">Histórico de chaves do operador</p>
+          </div>
+        </div>
+
+        {/* Últimas Leituras do Operador */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          {/* Card Última Placa */}
+          <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-4">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-slate-400 font-mono flex items-center gap-1.5">
+                <Car size={14} className="text-blue-400" />
+                Última Placa Bipada
+              </span>
+            </div>
+            <p className="text-xl font-bold font-mono tracking-widest text-white mt-1">
+              {ultimaPlaca ?? '—'}
+            </p>
+            {ultimoChassiPlaca && (
+              <p className="text-[11px] text-slate-400 font-mono truncate mt-0.5">
+                VIN: {ultimoChassiPlaca}
+              </p>
+            )}
+          </div>
+
+          {/* Card Última Chave */}
+          <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-4">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-slate-400 font-mono flex items-center gap-1.5">
+                <KeyRound size={14} className="text-amber-400" />
+                Última Chave Bipada
+              </span>
+            </div>
+            <p className="text-xl font-bold font-mono tracking-widest text-amber-300 mt-1">
+              {ultimaChavePlaca ?? '—'}
+            </p>
+            {ultimaChaveChassi && (
+              <p className="text-[11px] text-slate-400 font-mono truncate mt-0.5">
+                VIN: {ultimaChaveChassi}
+              </p>
+            )}
+          </div>
+
+          {/* Card Horário */}
+          <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-4">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-slate-400 font-mono flex items-center gap-1.5">
+                <Clock size={14} className="text-red-400" />
+                Hora da Última Leitura
+              </span>
+            </div>
+            <p className="text-xl font-bold font-mono text-white mt-1">
+              {formatTime(ultimaLeitura)}
+            </p>
+            <p className="text-[11px] text-slate-500 font-mono mt-0.5">
+              Horário do seu último registro
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* SEÇÃO 2: TOTAL GERAL NO SISTEMA */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Database size={20} className="text-purple-400" />
+            <h2 className="text-base font-bold text-white tracking-wide">
+              Total Geral no Sistema · Fábrica Nissan
+            </h2>
+          </div>
+          <span className="text-xs text-slate-400 font-mono">Todos os operadores combinados</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-4">
+            <span className="text-xs text-slate-400 font-mono uppercase flex items-center gap-1.5">
+              <Car size={14} className="text-blue-400" />
+              Total de Placas no Sistema
+            </span>
+            <p className="text-2xl sm:text-3xl font-black font-mono text-white mt-1">
+              {totalGeralPlacas}
+            </p>
+          </div>
+
+          <div className="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-4">
+            <span className="text-xs text-slate-400 font-mono uppercase flex items-center gap-1.5">
+              <KeyRound size={14} className="text-amber-400" />
+              Total de Chaves no Sistema
+            </span>
+            <p className="text-2xl sm:text-3xl font-black font-mono text-white mt-1">
+              {totalGeralChaves}
+            </p>
+          </div>
+
+          <div className="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-4">
+            <span className="text-xs text-slate-400 font-mono uppercase flex items-center gap-1.5">
+              <Layers size={14} className="text-purple-400" />
+              Total Geral Consolidado
+            </span>
+            <p className="text-2xl sm:text-3xl font-black font-mono text-purple-400 mt-1">
+              {totalGeralGlobal}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* SEÇÃO 3: AÇÕES RÁPIDAS (Sem QR Code CRLV) */}
+      <div>
+        <h2 className="text-lg font-bold text-slate-200 mb-4 tracking-wide">
+          Ações Rápidas do Sistema
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Coletor de Placas */}
+          <Link
+            href="/collector"
+            id="btn-coletor-placas"
+            className="group flex items-center gap-4 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-red-600/50 rounded-3xl p-5 transition-all shadow-lg"
+          >
+            <div className="w-14 h-14 bg-red-600/15 group-hover:bg-red-600/25 rounded-2xl flex items-center justify-center transition-colors shrink-0">
+              <ScanBarcode size={28} className="text-red-400" />
+            </div>
+            <div>
+              <p className="font-bold text-white text-base">Bipar Placas</p>
+              <p className="text-slate-400 text-xs mt-0.5">
+                Contagem contínua via código de barras
+              </p>
+            </div>
+          </Link>
+
+          {/* Coletor de Chaves */}
+          <Link
+            href="/keys"
+            id="btn-coletor-chaves"
+            className="group flex items-center gap-4 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-600/50 rounded-3xl p-5 transition-all shadow-lg"
+          >
+            <div className="w-14 h-14 bg-amber-600/15 group-hover:bg-amber-600/25 rounded-2xl flex items-center justify-center transition-colors shrink-0">
+              <KeyRound size={28} className="text-amber-400" />
+            </div>
+            <div>
+              <p className="font-bold text-white text-base">Bipar Chaves</p>
+              <p className="text-slate-400 text-xs mt-0.5">
+                Coleta separada exclusiva de chaves
+              </p>
+            </div>
+          </Link>
+
+          {/* Cadastrar Usuário */}
+          <Link
+            href="/users"
+            id="btn-cadastrar-usuario"
+            className="group flex items-center gap-4 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-600/50 rounded-3xl p-5 transition-all shadow-lg"
+          >
+            <div className="w-14 h-14 bg-emerald-600/15 group-hover:bg-emerald-600/25 rounded-2xl flex items-center justify-center transition-colors shrink-0">
+              <UserPlus size={28} className="text-emerald-400" />
+            </div>
+            <div>
+              <p className="font-bold text-white text-base">Cadastrar Usuários</p>
+              <p className="text-slate-400 text-xs mt-0.5">
+                Criar matrícula e senha para novo operador
+              </p>
+            </div>
+          </Link>
+        </div>
+
+        {/* Links secundários de histórico */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+          <Link
+            href="/history"
+            className="flex items-center justify-between p-4 bg-slate-900/50 hover:bg-slate-800/60 border border-slate-800 rounded-2xl text-xs text-slate-300 font-mono transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <History size={16} className="text-blue-400" />
+              Histórico & Exportação de Placas
+            </span>
+            <span className="text-slate-500">Acessar →</span>
+          </Link>
+
+          <Link
+            href="/keys/history"
+            className="flex items-center justify-between p-4 bg-slate-900/50 hover:bg-slate-800/60 border border-slate-800 rounded-2xl text-xs text-slate-300 font-mono transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <History size={16} className="text-amber-400" />
+              Histórico & Exportação de Chaves
+            </span>
+            <span className="text-slate-500">Acessar →</span>
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma';
 import { redirect } from 'next/navigation';
 import DashboardClient from './DashboardClient';
 
+export const dynamic = 'force-dynamic';
+
 export default async function DashboardPage() {
   const session = await getSession();
   if (!session) redirect('/login');
@@ -10,33 +12,87 @@ export default async function DashboardPage() {
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
 
-  const [totalHoje, ultima, totalGeral] = await Promise.all([
+  const [
+    operador,
+    minhasPlacasHoje,
+    minhasPlacasTotal,
+    minhasChavesHoje,
+    minhasChavesTotal,
+    totalGeralPlacas,
+    totalGeralChaves,
+    ultimoScanPlaca,
+    ultimoScanChave,
+  ] = await Promise.all([
+    prisma.operator.findUnique({
+      where: { id: session.userId },
+      select: { id: true, nome: true, matricula: true },
+    }),
+    // Minhas Placas Hoje
     prisma.scan.count({
       where: {
         operadorId: session.userId,
         createdAt: { gte: hoje },
       },
     }),
+    // Minhas Placas Total
+    prisma.scan.count({
+      where: {
+        operadorId: session.userId,
+      },
+    }),
+    // Minhas Chaves Hoje
+    prisma.keyScan.count({
+      where: {
+        operadorId: session.userId,
+        createdAt: { gte: hoje },
+      },
+    }),
+    // Minhas Chaves Total
+    prisma.keyScan.count({
+      where: {
+        operadorId: session.userId,
+      },
+    }),
+    // Total Geral Placas no Sistema
+    prisma.scan.count(),
+    // Total Geral Chaves no Sistema
+    prisma.keyScan.count(),
+    // Última Placa bipada pelo operador
     prisma.scan.findFirst({
       where: { operadorId: session.userId },
       orderBy: { createdAt: 'desc' },
-      include: { operador: true },
+      select: { placa: true, chassi: true, createdAt: true },
     }),
-    prisma.scan.count(),
+    // Última Chave bipada pelo operador
+    prisma.keyScan.findFirst({
+      where: { operadorId: session.userId },
+      orderBy: { createdAt: 'desc' },
+      select: { placa: true, chassi: true, createdAt: true },
+    }),
   ]);
 
-  const operador = await prisma.operator.findUnique({
-    where: { id: session.userId },
-  });
+  // Determinar a leitura mais recente entre placa e chave
+  const dtPlaca = ultimoScanPlaca?.createdAt ? new Date(ultimoScanPlaca.createdAt).getTime() : 0;
+  const dtChave = ultimoScanChave?.createdAt ? new Date(ultimoScanChave.createdAt).getTime() : 0;
+  const ultimaLeitura = dtPlaca >= dtChave
+    ? (ultimoScanPlaca?.createdAt?.toISOString() ?? null)
+    : (ultimoScanChave?.createdAt?.toISOString() ?? null);
 
   return (
     <DashboardClient
-      totalHoje={totalHoje}
-      totalGeral={totalGeral}
-      ultimaPlaca={ultima?.placa ?? null}
-      ultimoChassi={ultima?.chassi ?? null}
       operadorNome={operador?.nome ?? session.matricula}
-      ultimaLeitura={ultima?.createdAt?.toISOString() ?? null}
+      operadorMatricula={operador?.matricula ?? session.matricula}
+      minhasPlacasHoje={minhasPlacasHoje}
+      minhasPlacasTotal={minhasPlacasTotal}
+      minhasChavesHoje={minhasChavesHoje}
+      minhasChavesTotal={minhasChavesTotal}
+      totalGeralPlacas={totalGeralPlacas}
+      totalGeralChaves={totalGeralChaves}
+      ultimaPlaca={ultimoScanPlaca?.placa ?? null}
+      ultimoChassiPlaca={ultimoScanPlaca?.chassi ?? null}
+      ultimaChavePlaca={ultimoScanChave?.placa ?? null}
+      ultimaChaveChassi={ultimoScanChave?.chassi ?? null}
+      ultimaLeitura={ultimaLeitura}
     />
   );
 }
