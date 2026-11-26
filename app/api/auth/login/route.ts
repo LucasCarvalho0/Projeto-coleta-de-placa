@@ -21,6 +21,12 @@ export async function POST(request: Request) {
     if (!operator) {
       return NextResponse.json({ error: 'Credenciais inválidas' }, { status: 401 });
     }
+    if (!operator.ativo) {
+      return NextResponse.json(
+        { error: 'Usuário inativo no sistema. Entre em contato com o administrador (Lucas).' },
+        { status: 403 }
+      );
+    }
     const isPasswordValid = await bcrypt.compare(senha, operator.senha);
     if (!isPasswordValid) {
       return NextResponse.json({ error: 'Credenciais inválidas' }, { status: 401 });

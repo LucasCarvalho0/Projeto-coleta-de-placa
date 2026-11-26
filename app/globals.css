@@ -23,9 +23,13 @@ html {
 body {
   background-color: var(--color-bg);
   color: #f1f5f9;
-  font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  font-family: 'Roboto', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+input, button, select, textarea {
+  font-family: inherit;
 }
 
 /* Scrollbar industrial style */

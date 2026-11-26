@@ -2,6 +2,12 @@ import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'industrial-scan-secret-key-123';
+export const ADMIN_MATRICULA = '116221';
+
+export function isAdmin(matricula?: string | null): boolean {
+  if (!matricula) return false;
+  return matricula.trim() === ADMIN_MATRICULA;
+}
 
 export async function createSession(userId: number, matricula: string): Promise<string> {
   const token = jwt.sign({ userId, matricula }, JWT_SECRET, { expiresIn: '1d' });

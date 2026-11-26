@@ -20,6 +20,7 @@ import {
 interface DashboardClientProps {
   operadorNome: string;
   operadorMatricula: string;
+  isAdmin?: boolean;
   minhasPlacasHoje: number;
   minhasPlacasTotal: number;
   minhasChavesHoje: number;
@@ -50,6 +51,7 @@ function formatDate() {
 export default function DashboardClient({
   operadorNome,
   operadorMatricula,
+  isAdmin = false,
   minhasPlacasHoje,
   minhasPlacasTotal,
   minhasChavesHoje,
@@ -66,7 +68,7 @@ export default function DashboardClient({
   const meuTotalGlobal = minhasPlacasTotal + minhasChavesTotal;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 py-8 space-y-8 font-sans">
       {/* Header com Operador */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/70 border border-slate-800 p-6 rounded-3xl backdrop-blur-sm">
         <div>
@@ -79,6 +81,15 @@ export default function DashboardClient({
             <span className="bg-slate-800 text-slate-300 font-mono text-xs px-2 py-0.5 rounded-lg border border-slate-700">
               Matrícula: {operadorMatricula}
             </span>
+            {isAdmin ? (
+              <span className="bg-red-600/20 text-red-400 text-[11px] font-bold px-2 py-0.5 rounded-full border border-red-500/30 uppercase tracking-wider">
+                Administrador
+              </span>
+            ) : (
+              <span className="bg-slate-800 text-slate-400 text-[11px] px-2 py-0.5 rounded-full border border-slate-700">
+                Colaborador
+              </span>
+            )}
           </p>
         </div>
 
@@ -87,13 +98,15 @@ export default function DashboardClient({
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             Sessão Ativa
           </span>
-          <Link
-            href="/users"
-            className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors border border-slate-700/80"
-          >
-            <UserPlus size={14} className="text-red-400" />
-            Cadastrar Usuário
-          </Link>
+          {isAdmin && (
+            <Link
+              href="/users"
+              className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors border border-slate-700/80"
+            >
+              <UserPlus size={14} className="text-red-400" />
+              Gestão de Usuários
+            </Link>
+          )}
         </div>
       </div>
 
@@ -279,7 +292,7 @@ export default function DashboardClient({
         <h2 className="text-lg font-bold text-slate-200 mb-4 tracking-wide">
           Ações Rápidas do Sistema
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className={`grid grid-cols-1 ${isAdmin ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-4`}>
           {/* Coletor de Placas */}
           <Link
             href="/collector"
@@ -314,22 +327,24 @@ export default function DashboardClient({
             </div>
           </Link>
 
-          {/* Cadastrar Usuário */}
-          <Link
-            href="/users"
-            id="btn-cadastrar-usuario"
-            className="group flex items-center gap-4 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-600/50 rounded-3xl p-5 transition-all shadow-lg"
-          >
-            <div className="w-14 h-14 bg-emerald-600/15 group-hover:bg-emerald-600/25 rounded-2xl flex items-center justify-center transition-colors shrink-0">
-              <UserPlus size={28} className="text-emerald-400" />
-            </div>
-            <div>
-              <p className="font-bold text-white text-base">Cadastrar Usuários</p>
-              <p className="text-slate-400 text-xs mt-0.5">
-                Criar matrícula e senha para novo operador
-              </p>
-            </div>
-          </Link>
+          {/* Cadastrar Usuário - Apenas para o Administrador Lucas */}
+          {isAdmin && (
+            <Link
+              href="/users"
+              id="btn-cadastrar-usuario"
+              className="group flex items-center gap-4 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-600/50 rounded-3xl p-5 transition-all shadow-lg"
+            >
+              <div className="w-14 h-14 bg-emerald-600/15 group-hover:bg-emerald-600/25 rounded-2xl flex items-center justify-center transition-colors shrink-0">
+                <UserPlus size={28} className="text-emerald-400" />
+              </div>
+              <div>
+                <p className="font-bold text-white text-base">Gestão de Usuários</p>
+                <p className="text-slate-400 text-xs mt-0.5">
+                  Cadastrar, inativar ou excluir operadores
+                </p>
+              </div>
+            </Link>
+          )}
         </div>
 
         {/* Links secundários de histórico */}

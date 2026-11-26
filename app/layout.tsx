@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Roboto } from 'next/font/google';
 import './globals.css';
 import { Toaster } from 'react-hot-toast';
 import NavBar from './components/NavBar';
@@ -7,7 +7,12 @@ import { AuthInitializer } from '@/components/AuthInitializer';
 import InstallPWA from '@/components/InstallPWA';
 import { getSession } from '@/lib/auth';
 
-const inter = Inter({ subsets: ['latin'] });
+const roboto = Roboto({
+  weight: ['100', '300', '400', '500', '700', '900'],
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-roboto',
+});
 
 export const metadata: Metadata = {
   title: 'Nissan · Sistema de Coleta de Placas',
@@ -32,6 +37,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <link rel="icon" href="/icon.png" />
         <link rel="apple-touch-icon" href="/icon-192.png" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="Nissan Scan" />
@@ -41,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name="msapplication-tap-highlight" content="no" />
         <meta name="format-detection" content="telephone=no" />
       </head>
-      <body className={`${inter.className} antialiased bg-slate-950 text-slate-50 min-h-screen`} suppressHydrationWarning>
+      <body className={`${roboto.className} font-sans antialiased bg-slate-950 text-slate-50 min-h-screen`} suppressHydrationWarning>
         <AuthInitializer />
         <InstallPWA />
         {session && <NavBar operatorName={session.matricula} />}

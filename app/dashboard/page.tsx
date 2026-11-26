@@ -82,6 +82,7 @@ export default async function DashboardPage() {
     <DashboardClient
       operadorNome={operador?.nome ?? session.matricula}
       operadorMatricula={operador?.matricula ?? session.matricula}
+      isAdmin={session.matricula === '116221'}
       minhasPlacasHoje={minhasPlacasHoje}
       minhasPlacasTotal={minhasPlacasTotal}
       minhasChavesHoje={minhasChavesHoje}

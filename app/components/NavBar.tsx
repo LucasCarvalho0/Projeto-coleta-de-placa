@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   LayoutDashboard,
   ScanBarcode,
@@ -13,17 +13,17 @@ import {
   X,
   KeyRound,
   UserPlus,
+  ShieldAlert,
 } from 'lucide-react';
 
 interface NavBarProps {
   operatorName?: string;
 }
 
-const navLinks = [
+const baseNavLinks = [
   { href: '/dashboard', label: 'Início', icon: LayoutDashboard },
   { href: '/collector', label: 'Cód. Barras', icon: ScanBarcode },
   { href: '/keys', label: 'Chaves', icon: KeyRound },
-  { href: '/users', label: 'Usuários', icon: UserPlus },
   { href: '/history', label: 'Histórico', icon: History },
   { href: '/history?export=1', label: 'Exportar', icon: FileSpreadsheet },
 ];
@@ -33,6 +33,23 @@ export default function NavBar({ operatorName }: NavBarProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const isAdmin = operatorName === '116221';
+
+  const visibleLinks = useMemo(() => {
+    if (isAdmin) {
+      // Inserir "Usuários" antes de Histórico para o Administrador
+      return [
+        baseNavLinks[0],
+        baseNavLinks[1],
+        baseNavLinks[2],
+        { href: '/users', label: 'Usuários', icon: UserPlus },
+        baseNavLinks[3],
+        baseNavLinks[4],
+      ];
+    }
+    return baseNavLinks;
+  }, [isAdmin]);
+
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/login');
@@ -40,7 +57,7 @@ export default function NavBar({ operatorName }: NavBarProps) {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-slate-900 border-b border-slate-700/50 shadow-lg">
+    <nav className="sticky top-0 z-50 bg-slate-900 border-b border-slate-700/50 shadow-lg font-sans">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-14">
           {/* Logo */}
@@ -53,7 +70,7 @@ export default function NavBar({ operatorName }: NavBarProps) {
 
           {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-1">
-            {navLinks.map(({ href, label, icon: Icon }) => {
+            {visibleLinks.map(({ href, label, icon: Icon }) => {
               const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href.split('?')[0]));
               return (
                 <Link
@@ -75,9 +92,16 @@ export default function NavBar({ operatorName }: NavBarProps) {
           {/* Right Side */}
           <div className="flex items-center gap-3">
             {operatorName && (
-              <span className="hidden sm:block text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded">
-                {operatorName}
-              </span>
+              <div className="hidden sm:flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded text-xs">
+                {isAdmin && (
+                  <span className="bg-red-600/30 text-red-400 font-bold px-1.5 py-0.2 rounded text-[10px] uppercase tracking-wider border border-red-500/30">
+                    Admin
+                  </span>
+                )}
+                <span className="text-slate-300 font-mono">
+                  {operatorName}
+                </span>
+              </div>
             )}
             <button
               onClick={handleLogout}
@@ -99,7 +123,7 @@ export default function NavBar({ operatorName }: NavBarProps) {
         {/* Mobile Menu */}
         {menuOpen && (
           <div className="md:hidden border-t border-slate-700/50 py-3 space-y-1">
-            {navLinks.map(({ href, label, icon: Icon }) => {
+            {visibleLinks.map(({ href, label, icon: Icon }) => {
               const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href.split('?')[0]));
               return (
                 <Link
